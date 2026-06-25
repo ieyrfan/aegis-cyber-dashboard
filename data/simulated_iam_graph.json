@@ -1,0 +1,21 @@
+{
+  "nodes": [
+    {"id": "internet", "type": "entry_point"},
+    {"id": "EC2_Web_Server", "type": "ec2_instance"},
+    {"id": "WebServerRole", "type": "iam_role"},
+    {"id": "S3_Bucket_Public", "type": "s3_bucket"},
+    {"id": "S3_Bucket_Private", "type": "s3_bucket"},
+    {"id": "Lambda_DataProcessor", "type": "lambda_function"},
+    {"id": "DataProcessorRole", "type": "iam_role"},
+    {"id": "AdminRole", "type": "iam_role"}
+  ],
+  "edges": [
+    {"source": "internet", "target": "EC2_Web_Server", "relation": "network_access"},
+    {"source": "EC2_Web_Server", "target": "WebServerRole", "relation": "assumes_role"},
+    {"source": "WebServerRole", "target": "S3_Bucket_Public", "relation": "s3:GetObject"},
+    {"source": "WebServerRole", "target": "Lambda_DataProcessor", "relation": "lambda:InvokeFunction"},
+    {"source": "Lambda_DataProcessor", "target": "DataProcessorRole", "relation": "assumes_role"},
+    {"source": "DataProcessorRole", "target": "S3_Bucket_Private", "relation": "s3:GetObject"},
+    {"source": "DataProcessorRole", "target": "AdminRole", "relation": "sts:AssumeRole"}
+  ]
+}

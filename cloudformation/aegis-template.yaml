@@ -1,0 +1,117 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'AEGIS: Autonomous Security Operations Center Infrastructure'
+
+Parameters:
+  LabRoleArn:
+    Type: String
+    Description: ARN of the existing LabRole for IAM permissions
+  DeploymentBucketName:
+    Type: String
+    Description: S3 bucket containing the Lambda deployment package
+  DeploymentPackageKey:
+    Type: String
+    Description: S3 key for the Lambda deployment package (e.g., orchestrator.zip)
+
+Resources:
+  # 1. DynamoDB Table for Memory/Logs
+  AegisIncidentLibrary:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: aegis-incident-library
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: IncidentID
+          AttributeType: S
+      KeySchema:
+        - AttributeName: IncidentID
+          KeyType: HASH
+
+  # 2. S3 Bucket for Data Lake (Remediation Scripts)
+  AegisDataLakeBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "aegis-security-datalake-${AWS::AccountId}"
+
+  # 3. S3 Bucket for React Dashboard
+  AegisDashboardBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "aegis-dashboard-${AWS::AccountId}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        IgnorePublicAcls: false
+        BlockPublicPolicy: false
+        RestrictPublicBuckets: false
+      WebsiteConfiguration:
+        IndexDocument: index.html
+
+  # 3b. Dashboard Bucket Policy (Public Read)
+  AegisDashboardBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref AegisDashboardBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: PublicReadGetObject
+            Effect: Allow
+            Principal: '*'
+            Action: s3:GetObject
+            Resource: !Sub "arn:aws:s3:::${AegisDashboardBucket}/*"
+
+  # 4. SNS Topic for Security Alerts
+  AegisAlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: AEGIS-Security-Alerts
+
+  # 5. Lambda Orchestrator
+  AegisOrchestratorFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: aegis-orchestrator
+      Handler: aegis_orchestrator.lambda_handler
+      Role: !Ref LabRoleArn
+      Code:
+        S3Bucket: !Ref DeploymentBucketName
+        S3Key: !Ref DeploymentPackageKey
+      Runtime: python3.9
+      Timeout: 30
+      Environment:
+        Variables:
+          SNS_TOPIC_ARN: !Ref AegisAlertsTopic
+          DYNAMODB_TABLE: !Ref AegisIncidentLibrary
+          DATALAKE_BUCKET: !Ref AegisDataLakeBucket
+
+  # 6. Lambda Permission for EventBridge
+  AegisOrchestratorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref AegisOrchestratorFunction
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt AegisEventRule.Arn
+
+  # 7. EventBridge Rule to route GuardDuty to Lambda
+  AegisEventRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: aegis-guardduty-trigger
+      Description: "Routes GuardDuty findings to AEGIS Orchestrator"
+      EventPattern:
+        source:
+          - aws.guardduty
+        detail-type:
+          - "GuardDuty Finding"
+      State: ENABLED
+      Targets:
+        - Arn: !GetAtt AegisOrchestratorFunction.Arn
+          Id: "AegisOrchestratorTarget"
+
+Outputs:
+  DashboardURL:
+    Description: "URL for the AEGIS Dashboard"
+    Value: !Sub "http://${AegisDashboardBucket}.s3-website-${AWS::Region}.amazonaws.com"
+  DataLakeBucket:
+    Description: "S3 Bucket for Security Data Lake"
+    Value: !Ref AegisDataLakeBucket

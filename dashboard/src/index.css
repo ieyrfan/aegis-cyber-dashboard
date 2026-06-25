@@ -1,0 +1,451 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg-color: #000000;
+  --panel-bg: #0a0a0a;
+  --panel-border: #1f1f1f;
+  --text-main: #ededed;
+  --text-muted: #888888;
+  --primary: #00f2fe;
+  --primary-glow: rgba(0, 242, 254, 0.2);
+  --danger: #ff003c;
+  --danger-glow: rgba(255, 0, 60, 0.2);
+  --success: #00ffaa;
+  
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  /* Very subtle grid background for tech feel */
+  background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* Base Panel */
+.glass-panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  transition: border-color 0.3s;
+}
+
+.glass-panel:hover {
+  border-color: #333;
+}
+
+/* Typography */
+h1, h2, h3 {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* Login Screen */
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.login-box {
+  padding: 3rem 2.5rem;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  animation: fadeIn 0.5s ease-out;
+}
+
+.brand {
+  margin-bottom: 2rem;
+}
+
+.brand h1 {
+  font-size: 2rem;
+  color: white;
+  margin-bottom: 0.25rem;
+  letter-spacing: 0.1em;
+}
+
+.brand p {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-family: var(--font-mono);
+}
+
+.input-group {
+  margin-bottom: 1.5rem;
+  text-align: left;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  background: #050505;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  color: white;
+  font-size: 0.95rem;
+  font-family: var(--font-mono);
+  transition: all 0.2s ease;
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: var(--text-muted);
+  box-shadow: 0 0 0 1px var(--text-muted);
+}
+
+.btn {
+  width: 100%;
+  padding: 0.85rem;
+  background: white;
+  color: black;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn:hover {
+  background: #e5e5e5;
+  box-shadow: 0 0 15px rgba(255,255,255,0.2);
+}
+
+.error-msg {
+  color: var(--danger);
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  font-family: var(--font-mono);
+}
+
+/* Dashboard Layout */
+.dashboard-layout {
+  padding: 1.5rem;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.header-left h2 {
+  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 8px var(--success);
+}
+
+.logout-btn {
+  background: transparent;
+  border: 1px solid var(--panel-border);
+  color: var(--text-muted);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.logout-btn:hover {
+  color: white;
+  border-color: white;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--panel-border);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.panel-icon {
+  font-family: var(--font-mono);
+  color: var(--primary);
+}
+
+/* Table */
+.table-container {
+  padding: 0;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 1rem 1.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--panel-border);
+  font-size: 0.9rem;
+}
+
+th {
+  color: var(--text-muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  background: rgba(255,255,255,0.02);
+}
+
+tr:hover td {
+  background: rgba(255,255,255,0.03);
+}
+
+.time-cell {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.threat-cell {
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+.badge.auto-remediated {
+  background: rgba(0, 255, 170, 0.1);
+  color: var(--success);
+  border: 1px solid rgba(0, 255, 170, 0.2);
+}
+
+/* Graph Container */
+.graph-container {
+  height: 600px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 0 0 8px 8px;
+  position: relative;
+  background: #030303;
+}
+
+/* --- ULTRA PADU ENHANCEMENTS --- */
+
+/* Metrics Bar */
+.metrics-bar {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.metric-card {
+  flex: 1;
+  background: #050505;
+  border: 1px solid var(--panel-border);
+  padding: 1.25rem;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.metric-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+.metric-card.critical {
+  border-color: rgba(255, 0, 60, 0.3);
+  box-shadow: 0 0 15px rgba(255, 0, 60, 0.05);
+}
+.metric-card.critical .metric-value { color: var(--danger); }
+
+.metric-card.warning {
+  border-color: rgba(255, 183, 3, 0.3);
+}
+.metric-card.warning .metric-value { color: #ffb703; }
+
+.metric-card.success {
+  border-color: rgba(0, 255, 170, 0.3);
+}
+.metric-card.success .metric-value { color: var(--success); }
+
+
+/* Glitch Effect for AEGIS Title */
+.glitch-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.glitch {
+  position: relative;
+  font-weight: 600;
+  font-size: 1.5rem;
+  letter-spacing: 0.1em;
+}
+
+.glitch::before, .glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-color);
+}
+
+.glitch::before {
+  left: 2px;
+  text-shadow: -1px 0 red;
+  clip: rect(44px, 450px, 56px, 0);
+  animation: glitch-anim 5s infinite linear alternate-reverse;
+}
+
+.glitch::after {
+  left: -2px;
+  text-shadow: -1px 0 blue;
+  clip: rect(44px, 450px, 56px, 0);
+  animation: glitch-anim2 5s infinite linear alternate-reverse;
+}
+
+@keyframes glitch-anim {
+  0% { clip: rect(21px, 9999px, 92px, 0); }
+  20% { clip: rect(65px, 9999px, 5px, 0); }
+  40% { clip: rect(100px, 9999px, 12px, 0); }
+  60% { clip: rect(43px, 9999px, 88px, 0); }
+  80% { clip: rect(2px, 9999px, 12px, 0); }
+  100% { clip: rect(90px, 9999px, 43px, 0); }
+}
+
+@keyframes glitch-anim2 {
+  0% { clip: rect(12px, 9999px, 45px, 0); }
+  20% { clip: rect(89px, 9999px, 12px, 0); }
+  40% { clip: rect(21px, 9999px, 99px, 0); }
+  60% { clip: rect(32px, 9999px, 2px, 0); }
+  80% { clip: rect(65px, 9999px, 12px, 0); }
+  100% { clip: rect(12px, 9999px, 56px, 0); }
+}
+
+/* Live Ticker Marquee */
+.ticker-wrap {
+  width: 100%;
+  overflow: hidden;
+  background-color: #050505;
+  border-top: 1px solid var(--panel-border);
+  padding-left: 100%;
+  box-sizing: content-box;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  z-index: 100;
+}
+
+.ticker {
+  display: inline-block;
+  white-space: nowrap;
+  padding-right: 100%;
+  box-sizing: content-box;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+  animation-name: ticker;
+  animation-duration: 30s;
+}
+
+.ticker__item {
+  display: inline-block;
+  padding: 0 2rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ticker__item.alert {
+  color: var(--danger);
+  font-weight: bold;
+}
+
+@keyframes ticker {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-100%, 0, 0); }
+}
+
+/* Typing Effect cursor */
+.blinking-cursor {
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
